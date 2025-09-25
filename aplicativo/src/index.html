@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedBull Clock</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00205B">
+
+    <style>
+        /* Reset básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #00205B; /* Azul escuro */
+            color: #FFFFFF; /* Texto branco */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 1s;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #DA291C; /* Vermelho Red Bull */
+            margin-bottom: 20px;
+        }
+
+        #relogio {
+            font-size: 4em;
+            font-weight: bold;
+            color: #FFD700; /* Amarelo Red Bull */
+            margin-bottom: 10px;
+        }
+
+        #data {
+            font-size: 1.5em;
+            color: #CCCCCC;
+            margin-bottom: 30px;
+        }
+
+        #frase {
+            font-size: 1.3em;
+            color: #FFFFFF;
+            font-style: italic;
+            max-width: 80%;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="titulo">Bem-vindo</h1>
+
+    <div id="relogio">00:00:00</div>
+    <div id="data">Carregando data...</div>
+    <p id="frase"></p>
+
+    <script>
+        const frasesManha = [
+            "☕ Energia para começar o dia!",
+            "Acorda, campeão!",
+            "Red Bull te dá asas!"
+        ];
+
+        const frasesTarde = [
+            "Continue acelerando! 🚀",
+            "Não pare agora!",
+            "Desempenho máximo à tarde!"
+        ];
+
+        const frasesNoite = [
+            "Boa noite! Hora de desacelerar.",
+            "Final de dia com estilo.",
+            "Recupere suas asas para amanhã!"
+        ];
+
+        const frasesMadrugada = [
+            "Tá voando até de madrugada?",
+            "Descanso também é performance.",
+            "Vai dormir, campeão!"
+        ];
+
+        let frases = [];
+
+        function trocar() {
+            const hora = new Date().getHours();
+            let cor, mensagem;
+
+            if (hora >= 6 && hora < 12) {
+                cor = "#1E3A8A"; // Azul mais claro para manhã
+                mensagem = "Bom dia, piloto! 🏁";
+                frases = frasesManha;
+            } else if (hora >= 12 && hora < 18) {
+                cor = "#00205B"; // Azul escuro
+                mensagem = "Boa tarde, acelerando! 🚗💨";
+                frases = frasesTarde;
+            } else if (hora >= 18 && hora < 23) {
+                cor = "#0F172A"; // Azul quase preto para noite
+                mensagem = "Boa noite, descanse o motor 🔧";
+                frases = frasesNoite;
+            } else {
+                cor = "#000000"; // Madrugada escura
+                mensagem = "Madrugada? Vai descansar! 😴";
+                frases = frasesMadrugada;
+            }
+
+            document.body.style.backgroundColor = cor;
+            document.getElementById("titulo").innerText = mensagem;
+        }
+
+        function atualizarHoraData() {
+            const agora = new Date();
+
+            // Relógio
+            const hora = agora.toLocaleTimeString("pt-BR", {
+                hour12: false
+            });
+            document.getElementById("relogio").innerText = hora;
+
+            // Data
+            const data = agora.toLocaleDateString("pt-BR", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            });
+            document.getElementById("data").innerText = data;
+        }
+
+        function trocarFrase() {
+            if (frases.length > 0) {
+                const fraseAleatoria = frases[Math.floor(Math.random() * frases.length)];
+                document.getElementById("frase").innerText = fraseAleatoria;
+            }
+        }
+
+        // Inicia e atualiza a cada segundo
+        setInterval(() => {
+            atualizarHoraData();
+            trocar();
+        }, 1000);
+
+        trocarFrase();
+        setInterval(trocarFrase, 5000);
+    </script>
+
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("service-worker.js")
+            .then(() => console.log("Service Worker registrado"))
+            .catch(err => console.log("Erro no Service Worker:", err));
+        }
+    </script>
+</body>
+</html>
